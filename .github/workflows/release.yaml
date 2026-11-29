@@ -91,7 +91,9 @@ jobs:
           fi
           # write_pin: true records the id this exact tree cuts to in crates/blaze-toolchain/PINNED;
           # the build job compiles it into blaze-cli.
-          timeout -k 30 1200 "$BLAZE_SCRIPTS/toolchain_cut" "{\"tree\": \".\", \"targets\": [\"$TARGET\"], \"registry\": \"$RUNNER_TEMP/crate-cache\", \"sources\": \"$sources\", \"shelf\": \"$shelf\", \"write_pin\": true, \"check\": false, \"macro_side\": true, \"fetch\": true}"
+          # wasm64-blaze-wasip1 is the host graph's classification side: without it the built
+          # blaze cannot classify dependency build scripts (script_modules.rs) at check time.
+          timeout -k 30 1200 "$BLAZE_SCRIPTS/toolchain_cut" "{\"tree\": \".\", \"targets\": [\"$TARGET\", \"wasm64-blaze-wasip1\"], \"registry\": \"$RUNNER_TEMP/crate-cache\", \"sources\": \"$sources\", \"shelf\": \"$shelf\", \"write_pin\": true, \"check\": false, \"macro_side\": true, \"fetch\": true}"
           pinned="$(tr -d '[:space:]' < crates/blaze-toolchain/PINNED)"
           if [ ! -f "$shelf/$pinned" ]; then
             echo "::error::crates/blaze-toolchain/PINNED ($pinned) does not match toolchain_cut output in $shelf" >&2
